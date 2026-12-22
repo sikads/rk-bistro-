@@ -178,26 +178,39 @@ function whatsapp(message){
  location.assign(link.href)
 }
 async function requestAPI(path,payload,retry=true){
- if(path!=='session'&&!csrf)csrf=(await requestAPI('session',{},false)).csrf
- const res=await fetch('/api/'+path,{
+ if(path!=='session'&&!csrf)csrf=(await requestAPI('session',{})).csrf
+ const etapa={order:'Pedido',session:'Sessão',reserve:'Reserva'}[path]
+ let res
+ const controller=new AbortController()
+ const timer=setTimeout(()=>controller.abort(),20000)
+ try{
+ res=await fetch('/api/'+path,{
    method:'POST',credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'no-store',
    headers:{'Content-Type':'application/json','X-RK-Client':'1','X-CSRF-Token':csrf},
-   body:JSON.stringify(payload)
+   body:JSON.stringify(payload),signal:controller.signal
  })
+ }catch{
+   if(path==='session'&&retry)return requestAPI(path,payload,false)
+   throw Error(etapa+' sem conexão com o servidor. Verifique a internet e tente novamente.')
+ }finally{clearTimeout(timer)}
  if(retry&&res.status===401){
    csrf=''
    return requestAPI(path,payload,false)
  }
  if(res.status===429)throw Error('Muitas tentativas. Aguarde um minuto e tente novamente.')
  if(res.status===400)throw Error('Confira os dados e tente novamente.')
- if(!res.ok)throw Error('Não foi possível concluir. Tente novamente em instantes.')
- return res.json()
+ if(res.status===401){csrf='';throw Error('Sessão indisponível (401). Permita os cookies deste site e tente novamente.')}
+ if(res.status===403)throw Error('Acesso bloqueado (403) em '+etapa+'. Abra o site diretamente no navegador.')
+ if(!res.ok)throw Error(etapa+' indisponível ('+res.status+'). Tente novamente em instantes.')
+ const data=await res.json().catch(()=>null)
+ if(!data||(path==='session'?!/^[a-f0-9]{64}$/.test(data.csrf):typeof data.message!=='string'))throw Error(etapa+' recebeu uma resposta inválida. Atualize a página.')
+ return data
 }
 async function submitValidated(form,task){
  const status=form.querySelector('[role=status]')
  if(form.inert)return
  form.inert=true
- status.textContent=''
+ status.textContent='Aguarde…'
  try{await task();status.textContent=''}
  catch(e){status.textContent=e instanceof TypeError?'Não foi possível concluir. Tente novamente em instantes.':e.message}
  finally{form.inert=false}
