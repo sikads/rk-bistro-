@@ -31,3 +31,21 @@ assert.equal((await post('order',data)).status,429)
 headers['x-real-ip']='192.0.2.2'
 assert.equal((await post('order',data,{cookie:''})).status,401)
 console.log('OK: sessão, pedido, Pix, reserva, validação e limites')
+for(const [i,[origin,site,ref,status]] of [
+ [null,'same-origin',null,200],['null','same-origin',null,200],
+ [null,null,root+'/menu',200],[null,null,null,403],
+ ['null',null,null,403],[root,'cross-site',null,403],
+ ['https://other.test','same-origin',null,403],[null,null,root+'.evil.test/',403]
+].entries()){
+ const h=new Headers(headers)
+ h.set('x-real-ip','192.0.2.'+(10+i))
+ for(const [k,v] of Object.entries({origin,'sec-fetch-site':site,referer:ref}))v===null?h.delete(k):h.set(k,v)
+ const start=await request('/api/session',{method:'POST',headers:h,body:'{}'})
+ assert.equal(start.status,status)
+ if(status===200){
+   h.set('cookie',start.headers.get('set-cookie').split(';')[0])
+   h.set('x-csrf-token',(await start.json()).csrf)
+   assert.equal((await request('/api/order',{method:'POST',headers:h,body:JSON.stringify(data)})).status,200)
+ }
+}
+console.log('OK: origens de navegadores móveis e recusas de origem externa')

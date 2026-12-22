@@ -92,3 +92,5 @@ html{scroll-padding-top:85px}
  #reservas .hours>span{text-align:left}
  #reservas .hours strong:nth-of-type(2){margin-top:10px}
 }
+#checkout .manualOrder{background:#14633e;color:white}
+#checkout .manualOrder + #finalize{background:transparent;color:inherit;text-decoration:underline}

@@ -142,6 +142,8 @@ function customize(id){
 }
 let totalCents=0
 function sync(){
+ checkout.querySelector('.manualOrder')?.remove()
+ if(!checkout.inert)checkout.querySelector('[role=status]').textContent=''
  basket=basket.map(calcularLinha).filter(Boolean)
  try{localStorage.setItem(key,JSON.stringify(basket.map(({id,qty,flavors,added,comment})=>({id,qty,flavors,added,comment}))))}catch{}
  $('#orderLabel').textContent=basket.length?'Carrinho':'Fazer pedido';$('#count').hidden=!basket.length;$('#count').textContent=basket.reduce((a,x)=>a+x.qty,0)
@@ -182,15 +184,15 @@ async function requestAPI(path,payload,retry=true){
  const etapa={order:'Pedido',session:'Sessão',reserve:'Reserva'}[path]
  let res
  const controller=new AbortController()
- const timer=setTimeout(()=>controller.abort(),20000)
+ const timer=setTimeout(()=>controller.abort(),10000)
  try{
  res=await fetch('/api/'+path,{
-   method:'POST',credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'no-store',
+   method:'POST',credentials:'same-origin',mode:'same-origin',referrerPolicy:'same-origin',redirect:'error',cache:'no-store',
    headers:{'Content-Type':'application/json','X-RK-Client':'1','X-CSRF-Token':csrf},
    body:JSON.stringify(payload),signal:controller.signal
  })
  }catch{
-   if(path==='session'&&retry)return requestAPI(path,payload,false)
+
    throw Error(etapa+' sem conexão com o servidor. Verifique a internet e tente novamente.')
  }finally{clearTimeout(timer)}
  if(retry&&res.status===401){
@@ -200,11 +202,30 @@ async function requestAPI(path,payload,retry=true){
  if(res.status===429)throw Error('Muitas tentativas. Aguarde um minuto e tente novamente.')
  if(res.status===400)throw Error('Confira os dados e tente novamente.')
  if(res.status===401){csrf='';throw Error('Sessão indisponível (401). Permita os cookies deste site e tente novamente.')}
- if(res.status===403)throw Error('Acesso bloqueado (403) em '+etapa+'. Abra o site diretamente no navegador.')
+ if(res.status===403){csrf='';throw Error('Não foi possível validar a sessão. Tente novamente.')}
  if(!res.ok)throw Error(etapa+' indisponível ('+res.status+'). Tente novamente em instantes.')
  const data=await res.json().catch(()=>null)
  if(!data||(path==='session'?!/^[a-f0-9]{64}$/.test(data.csrf):typeof data.message!=='string'))throw Error(etapa+' recebeu uma resposta inválida. Atualize a página.')
  return data
+}
+function offerManualOrder(status){
+ const button=document.createElement('button')
+ button.type='button'
+ button.className='gold manualOrder'
+ button.textContent='Continuar pelo WhatsApp'
+ button.style.width='100%'
+ button.style.gridColumn='1 / -1'
+ button.onclick=()=>{
+   if(!checkout.reportValidity()||!basket.length)return
+   const fields=new FormData(checkout)
+   const mode=fields.get('Opção')
+   const lines=basket.map(row=>row.qty+'x '+produtos[row.id][0]+(row.note?' ('+row.note+')':''))
+   whatsapp(['Olá! Não consegui finalizar pelo site. Pode confirmar a disponibilidade e o total antes do pagamento?',
+    ...lines,'Nome: '+textoPedido(fields.get('Nome')),mode==='Entrega'?'Entrega: '+textoPedido(fields.get('Endereço')):'Retirada',
+    'Forma de pagamento desejada: '+fields.get('Pagamento')].join('\n'))
+ }
+ $('#finalize').before(button)
+ requestAnimationFrame(()=>{if(button.isConnected)button.scrollIntoView({block:'center'})})
 }
 async function submitValidated(form,task){
  const status=form.querySelector('[role=status]')
@@ -212,7 +233,13 @@ async function submitValidated(form,task){
  form.inert=true
  status.textContent='Aguarde…'
  try{await task();status.textContent=''}
- catch(e){status.textContent=e instanceof TypeError?'Não foi possível concluir. Tente novamente em instantes.':e.message}
+ catch(e){
+   status.textContent=e instanceof TypeError?'Falha ao abrir a próxima etapa. Tente novamente.':e.message
+   if(form===checkout&&cart.open&&basket.length&&!/Muitas tentativas|Confira os dados|valor mudou/.test(status.textContent)){
+     status.textContent='Seu pedido ainda não foi enviado. Envie a mensagem no WhatsApp e aguarde a confirmação do valor antes de pagar.'
+     offerManualOrder(status)
+   }
+ }
  finally{form.inert=false}
 }
 $('#editOrder').onclick=$('#payment .close').onclick=()=>payment.close()
@@ -222,6 +249,7 @@ payment.onclose=()=>{
  $('#pixStatus').textContent=''
  receiptMessage=''
 }
+checkout.oninput=()=>{checkout.querySelector('.manualOrder')?.remove();checkout.querySelector('[role=status]').textContent=''}
 checkout.onsubmit=e=>{
  e.preventDefault()
  sync()
