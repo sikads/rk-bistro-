@@ -1,9 +1,0 @@
-{
-  "name": "rk-bistro",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "bash scripts/build.sh",
-    "test":"bash scripts/build.sh && node scripts/test.mjs","validate": "node scripts/validate-artifact.mjs"
-  }
-}
