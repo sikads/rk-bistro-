@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-src https://maps.google.com https://www.google.com; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>RK Bistrô | Hambúrgueres, pizzas e sorvetes em Miguel Alves</title>
+<meta name="description" content="Conheça o RK Bistrô em Miguel Alves, Piauí. Confira o cardápio de hambúrgueres artesanais, pizzas e sorvetes, faça seu pedido ou solicite uma reserva.">
+<link rel="stylesheet" href="estilo.css"><script defer src="config.js"></script><script defer src="produtos.js"></script><script defer src="qrcode.js"></script><script defer src="pix.js"></script><script defer src="carrinho.js"></script><script defer src="app.js"></script></head>
+<body>
+<header><div class="wrap bar"><a class="logo" href="#inicio"></a><nav><a href="#inicio">Início</a><a href="#cardapio">Cardápio</a><a href="#sobre">Sobre nós</a><a href="#avaliacoes">Avaliações</a><a href="#contato">Contato</a></nav>
+<button id="pedido" class="gold" aria-live="polite" aria-atomic="true"><i data-i="bag"></i><span id="orderLabel">Fazer pedido</span> <span id="count" hidden></span></button><button id="menu" aria-label="Menu" aria-expanded="false"><i data-i="menu"></i></button></div></header>
+<main>
+<section id="inicio"><img class="hero" src="img/menu/111.webp" alt="" fetchpriority="high">
+<div class="wrap cover"><div class="intro"><small data-t="cidade"></small>
+<h1>Sabores que<br>criam <em>memórias</em></h1>
+<p>Hambúrgueres artesanais, pizzas e sorvetes.<br>Um encontro de sabores no coração de Miguel Alves.</p>
+<div class="actions"><a class="gold" href="#cardapio">Ver cardápio <i data-i="arrow"></i></a><a class="outline" href="#reservas"><i data-i="calendar"></i>Reservar mesa</a></div></div>
+<div class="slide"><button class="round prev" aria-label="Prato anterior"></button><button class="round next" aria-label="Próximo prato"></button><b id="num">01</b><span class="line"></span>03<strong id="featured" aria-live="polite"></strong></div></div></section>
+<section class="wrap block" id="cardapio"><small>Da nossa cozinha</small><div class="bar"><h2>Nosso cardápio</h2><label class="search"><i data-i="search"></i><input type="search" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio"></label></div>
+<p class="fees">Entrega <b id="fee"></b> · Retirada grátis</p><div class="tools"><select id="categories" aria-label="Categoria do cardápio"></select><div id="filters"></div><button id="find" aria-label="Buscar no cardápio"><i data-i="search"></i></button></div><div id="cards"></div></section>
+<section id="sobre" class="dark"><div class="wrap block split"><div class="photos"><img loading="lazy" src="img/7.webp" alt="Mesas ao ar livre"><img loading="lazy" src="img/8.webp" alt="Preparo artesanal"></div>
+<div><small>Sobre nós</small><h2>À mesa no <em data-t="nome"></em></h2><p>Desde 2022, reunimos em Miguel Alves três motivos para sair de casa à noite. Tem hambúrguer artesanal na chapa, pizza para dividir e sorvete para fechar o encontro.</p><p>Escolha uma mesa ao ar livre ou peça para receber em casa.</p><h3>Quem cozinha</h3><p data-t="chef"></p><a class="gold" href="#reservas">Reservar mesa</a></div></div></section>
+<section class="wrap block" id="avaliacoes"><small>Avaliações</small><h2>Quem já veio</h2><div id="rating"></div><blockquote aria-live="polite"></blockquote><p>Resumo de comentários dos visitantes</p><button class="round prev" aria-label="Comentário anterior"></button> <button class="round next" aria-label="Próximo comentário"></button> <a class="maps" target="_blank" rel="noopener">Ver no Google Maps</a></section>
+<section class="dark" id="reservas"><div class="wrap block split"><div><small>Reservas</small><h2>Reserve sua mesa</h2><p class="hours"><strong>Segunda a quinta</strong> <span><span data-t="abertura"></span> às <span data-t="fechamentoSemana"></span></span><br><strong>Sexta a domingo</strong> <span><span data-t="abertura"></span> à <span data-t="fechamentoFim"></span></span></p><p>Após a meia-noite, selecione a data do dia seguinte. A equipe confirma a disponibilidade pelo WhatsApp.</p></div>
+<form id="reserve"><label>Nome<input required name="Nome" maxlength="90" autocomplete="name" pattern=".*\S.*"></label><label>Telefone<input required name="Telefone" maxlength="24" type="tel" pattern="(?:[^0-9]*[0-9]){10,13}[^0-9]*" placeholder="(86) 99999-9999"></label><label>Data<input required name="Data" type="date"></label><label>Horário<input required name="Horário" type="time"></label><label>Pessoas<input required name="Pessoas" max="200" type="number" min="1" value="2"></label><button class="gold">Solicitar pelo WhatsApp</button><div class="apiStatus" role="status"></div></form></div></section>
+<section id="contato" class="wrap block split"><div><small>Contato</small><h2>Venha nos visitar</h2><p data-t="endereco"></p><p class="hours"><strong>Segunda a quinta</strong> <span><span data-t="abertura"></span> às <span data-t="fechamentoSemana"></span></span><br><strong>Sexta a domingo</strong> <span><span data-t="abertura"></span> à <span data-t="fechamentoFim"></span></span></p><p><a class="tel"></a> · <a class="insta"></a></p><a class="gold maps" target="_blank" rel="noopener">Como chegar <i data-i="arrow"></i></a></div><iframe referrerpolicy="no-referrer" loading="lazy" title="Localização no Google Maps"></iframe></section></main>
+<footer class="dark"><div class="wrap bar"><a class="logo" href="#inicio"></a><a href="#cardapio">Cardápio</a><a href="#reservas">Reservas</a><a class="tel"></a><a class="insta"></a><span>© <span data-t="nome"></span></span></div></footer>
+<a id="wa" aria-label="WhatsApp" target="_blank" rel="noopener"><i data-i="wa"></i></a>
+<dialog id="item"></dialog><dialog id="cart" aria-label="Seu pedido"><div class="bar"><h3>Seu pedido</h3><button class="close" aria-label="Fechar"><i data-i="close"></i></button></div><div id="rows"></div><a href="#cardapio" id="more">Voltar ao cardápio</a><form id="checkout"><label>Nome<input name="Nome" maxlength="90" required pattern=".*\S.*"></label><label>Como deseja receber?<select name="Opção"><option>Retirada</option><option>Entrega</option></select></label><label hidden>Endereço com número e bairro<input disabled name="Endereço" minlength="5" maxlength="240" required pattern=".*\S.*"></label><label>Pagamento<select name="Pagamento"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select></label><p id="sum" aria-live="polite"></p><button class="gold" id="finalize" type="submit">Finalizar pedido</button>
+<div class="apiStatus" role="status"></div></form></dialog>
+<dialog id="payment" aria-labelledby="payTitle">
+<div class="bar"><h3 id="payTitle">Pagamento Pix</h3><button type="button" class="close" aria-label="Voltar ao pedido" autofocus><i data-i="close"></i></button></div>
+<section id="pix">
+<h4>Total a pagar <strong id="pixAmount"></strong></h4>
+<div id="qr"></div>
+<p>Escaneie o QR Code ou copie o código para o app do banco. Confira o valor e o recebedor antes de pagar.</p>
+<p>Chave Pix <b id="pixKey"></b></p>
+<label>Pix Copia e Cola<input id="payload" readonly spellcheck="false"></label>
+<button id="copyPix" type="button">Copiar código Pix</button>
+<div id="pixStatus" role="status"></div>
+</section>
+<p id="proofHelp">Após pagar, anexe o comprovante no WhatsApp e envie com o resumo do pedido. A equipe confirmará o recebimento.</p>
+<button type="button" class="gold" id="finish" aria-describedby="proofHelp">Enviar comprovante pelo WhatsApp</button>
+<button type="button" id="editOrder">Voltar ao pedido</button>
+</dialog>
+</body></html>
