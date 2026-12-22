@@ -1,3 +1,12 @@
+
+*.swp
+*.save
+node_modules/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
 dist/
 node_modules/
 .env
@@ -8,3 +17,4 @@ node_modules/
 *.pem
 *.key
 *.tar.gz
+/Rk-Bistro-/
